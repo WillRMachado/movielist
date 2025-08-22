@@ -1,5 +1,5 @@
-import { useState, useCallback, useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import debounce from 'lodash/debounce';
 import { tvmazeApi } from '../../services/tvmaze/tvmazeApi';
 
@@ -23,35 +23,55 @@ interface ApiShowResult {
 
 type ShowResponse = Show[] | ApiShowResult[];
 
-const fetchShows = async (query: string) => {
-  if (!query) {
-    return (await tvmazeApi.getShowsByPage(0)) as Show[];
+const PAGE_SIZE = 10;
+
+const fetchShows = async ({ pageParam = 0, query = '' }) => {
+  if (query) {
+    const searchResults = (await tvmazeApi.searchShows(query)) as ApiShowResult[];
+    return { data: searchResults.map((item) => item.show), nextPage: null };
   }
-  const searchResults = (await tvmazeApi.searchShows(query)) as ApiShowResult[];
-  return searchResults.map((item) => item.show);
+  const data = (await tvmazeApi.getShowsByPage(pageParam)) as Show[];
+  return { 
+    data, 
+    nextPage: data.length === PAGE_SIZE ? pageParam + 1 : null 
+  };
 };
 
 export const withShowsData = (WrappedComponent: React.ComponentType<any>) => {
   return function WithShowsDataHOC(props: any) {
     const [searchQuery, setSearchQuery] = useState('');
-    const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
+    const debouncedSearchQuery = useRef('');
 
     // Debounce the search query
     const debouncedSetSearchQuery = useMemo(
       () =>
         debounce((query: string) => {
-          setDebouncedSearchQuery(query);
+          debouncedSearchQuery.current = query;
+          refetch();
         }, 500),
       []
     );
 
-    const { data: shows = [], isLoading, isError } = useQuery({
-      queryKey: ['shows', debouncedSearchQuery],
-      queryFn: () => fetchShows(debouncedSearchQuery),
+    const {
+      data,
+      fetchNextPage,
+      hasNextPage,
+      isFetchingNextPage,
+      isLoading,
+      isError,
+      refetch,
+    } = useInfiniteQuery({
+      queryKey: ['shows', debouncedSearchQuery.current],
+      queryFn: ({ pageParam = 0 }) => fetchShows({ 
+        pageParam, 
+        query: debouncedSearchQuery.current 
+      }),
+      getNextPageParam: (lastPage) => lastPage.nextPage,
+      initialPageParam: 0,
       enabled: true,
     });
 
-    const handleSearch = useCallback(
+    const handleSearchChange = useCallback(
       (text: string) => {
         setSearchQuery(text);
         debouncedSetSearchQuery(text);
@@ -59,8 +79,19 @@ export const withShowsData = (WrappedComponent: React.ComponentType<any>) => {
       [debouncedSetSearchQuery]
     );
 
+    // Flatten the pages array
+    const shows = useMemo(() => {
+      return data?.pages.flatMap(page => page.data) || [];
+    }, [data]);
+
+    const handleLoadMore = useCallback(() => {
+      if (hasNextPage && !isFetchingNextPage) {
+        fetchNextPage();
+      }
+    }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
     // Cleanup debounced function on component unmount
-    useCallback(() => {
+    useEffect(() => {
       return () => {
         debouncedSetSearchQuery.cancel();
       };
@@ -72,8 +103,10 @@ export const withShowsData = (WrappedComponent: React.ComponentType<any>) => {
         shows={shows}
         isLoading={isLoading}
         isError={isError}
+        isFetchingNextPage={isFetchingNextPage}
         searchQuery={searchQuery}
-        onSearchChange={handleSearch}
+        onSearchChange={handleSearchChange}
+        onEndReached={handleLoadMore}
       />
     );
   };
