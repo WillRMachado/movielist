@@ -1,7 +1,7 @@
 import { Search } from '@tamagui/lucide-icons';
 import { H2, Paragraph, XStack, YStack, Input, Spinner } from 'tamagui';
+import { ListDisplay } from '../../components/ListDisplay';
 import { withShowsData, Show } from './withShowsData';
-import { useCallback } from 'react';
 import { FlatList } from 'react-native';
 import { ListFooter } from '../../components/ListFooter';
 import { ShowCard } from '../../components/ShowCard';
@@ -41,35 +41,18 @@ function TabOneScreen({
         <Search size={16} color="gray" />
       </XStack>
 
-      {isLoading ? (
-        <YStack style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <Spinner size="large" color="#0a84ff" />
-          <Paragraph style={{ marginTop: 8 }}>Loading shows...</Paragraph>
-        </YStack>
-      ) : isError ? (
-        <YStack style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <Paragraph>Error loading shows. Please try again.</Paragraph>
-        </YStack>
-      ) : shows.length === 0 ? (
-        <YStack style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <Paragraph>No shows found. Try a different search term.</Paragraph>
-        </YStack>
-      ) : (
-        <FlatList
-          data={shows}
-          keyExtractor={(item) => item.id.toString()}
-          renderItem={({ item }) => <ShowCard show={item} />}
-          ListFooterComponent={<ListFooter isLoading={isFetchingNextPage} />}
-          onEndReached={onEndReached}
-          onEndReachedThreshold={0.5}
-          contentContainerStyle={{ paddingBottom: 24 }}
-          showsVerticalScrollIndicator={false}
-          removeClippedSubviews
-          maxToRenderPerBatch={8}
-          updateCellsBatchingPeriod={50}
-          windowSize={11}
-        />
-      )}
+      <ListDisplay
+        data={shows}
+        keyExtractor={(item) => item.id.toString()}
+        renderItem={({ item }) => <ShowCard show={item} />}
+        isLoading={isLoading}
+        isError={isError}
+        isFetchingNextPage={isFetchingNextPage}
+        onEndReached={onEndReached}
+        loadingText="Loading shows..."
+        errorText="Error loading shows. Please try again."
+        emptyText="No shows found. Try a different search term."
+      />
     </YStack>
   );
 }

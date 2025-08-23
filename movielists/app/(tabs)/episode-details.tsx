@@ -36,25 +36,29 @@ export default function EpisodeDetailsScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  // Extract the params we need
+  const { id, name, season, number, showName } = params;
+
   useEffect(() => {
     const loadEpisodeDetails = async () => {
+      if (!id || !name || !season || !number) {
+        setError('Invalid episode parameters');
+        setLoading(false);
+        return;
+      }
+
       try {
         setLoading(true);
-        // If we have all the data from navigation params, use it directly
-        if (params.id && params.name && params.season && params.number) {
-          const showId = parseInt(params.id, 10);
-          const season = parseInt(params.season, 10);
-          const number = parseInt(params.number, 10);
-          
-          const episodeData = await tvmazeApi.getEpisodeByNumber(showId, season, number);
-          
-          setEpisode({
-            ...episodeData,
-            showName: params.showName || `Show ${showId}`,
-          });
-        } else {
-          throw new Error('Invalid episode parameters');
-        }
+        const showId = parseInt(id, 10);
+        const seasonNum = parseInt(season, 10);
+        const episodeNum = parseInt(number, 10);
+        
+        const episodeData = await tvmazeApi.getEpisodeByNumber(showId, seasonNum, episodeNum);
+        
+        setEpisode({
+          ...episodeData,
+          showName: showName || `Show ${showId}`,
+        });
       } catch (err) {
         setError('Failed to load episode details');
         console.error(err);
@@ -64,7 +68,7 @@ export default function EpisodeDetailsScreen() {
     };
 
     loadEpisodeDetails();
-  }, [params]);
+  }, [id, name, season, number, showName]);
 
   if (loading) {
     return (
