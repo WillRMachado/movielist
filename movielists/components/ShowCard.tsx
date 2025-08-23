@@ -1,20 +1,18 @@
-import { Link } from 'expo-router';
+import { TouchableOpacity } from 'react-native';
 import { H4, Image, Paragraph, XStack, YStack } from 'tamagui';
 import { Show } from '../types/tvshow';
 
 interface ShowCardProps {
   show: Show;
+  onPress?: (show: Show) => void;
 }
 
-export function ShowCard({ show }: ShowCardProps) {
+export function ShowCard({ show, onPress }: ShowCardProps) {
   return (
-    <Link href={{
-      pathname: '/(tvShow)/(showDetails)/[id]',
-      params: { 
-        id: show.id.toString(),
-        name: show.name 
-      }
-    } as const} asChild>
+    <TouchableOpacity 
+      onPress={() => onPress?.(show)}
+      activeOpacity={0.7}
+    >
       <XStack gap="$3" padding="$3" borderBottomWidth={1} borderBottomColor="$gray0">
         {show.image?.medium && (
           <Image
@@ -54,6 +52,6 @@ export function ShowCard({ show }: ShowCardProps) {
           )}
         </YStack>
       </XStack>
-    </Link>
+    </TouchableOpacity>
   );
 }

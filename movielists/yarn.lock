@@ -4231,7 +4231,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tamagui/core@npm:1.132.20":
+"@tamagui/core@npm:1.132.20, @tamagui/core@npm:^1.0.1-beta.193":
   version: 1.132.20
   resolution: "@tamagui/core@npm:1.132.20"
   dependencies:
@@ -4334,6 +4334,18 @@ __metadata:
   version: 1.132.20
   resolution: "@tamagui/fake-react-native@npm:1.132.20"
   checksum: 10/0966f6dc5ce0f37b319b06c2b19bedf1d381c0011750f5ff9ea5aa9b696cd1de57f366ec053f19000245ff247683c16c87d2a26c4217f2d7d4a89d0259f64001
+  languageName: node
+  linkType: hard
+
+"@tamagui/feather-icons@npm:^1.0.1-beta.193":
+  version: 1.0.1-beta.193
+  resolution: "@tamagui/feather-icons@npm:1.0.1-beta.193"
+  dependencies:
+    "@tamagui/core": "npm:^1.0.1-beta.193"
+    react: "npm:*"
+    react-dom: "npm:*"
+    react-native-svg: "npm:^12.4.3"
+  checksum: 10/d88894a3c9c04f0da0e473f3e4617ceb03670e8b2547efc274d7b0e9685f8388a74f0635685b7b3a9664b4ef796758134da496d3e9f35e913cb933cee2ba3fe6
   languageName: node
   linkType: hard
 
@@ -10624,6 +10636,7 @@ __metadata:
     "@tamagui/babel-plugin": "npm:^1.132.20"
     "@tamagui/cli": "npm:^1.132.20"
     "@tamagui/config": "npm:^1.132.20"
+    "@tamagui/feather-icons": "npm:^1.0.1-beta.193"
     "@tamagui/lucide-icons": "npm:^1.132.20"
     "@tamagui/metro-plugin": "npm:^1.132.20"
     "@tamagui/toast": "npm:^1.132.20"
@@ -10654,6 +10667,7 @@ __metadata:
     reactotron-react-native: "npm:^5.1.15"
     tamagui: "npm:^1.132.20"
     typescript: "npm:~5.8.3"
+    use-debounce: "npm:^10.0.5"
   languageName: unknown
   linkType: soft
 
@@ -11619,6 +11633,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"react-dom@npm:*":
+  version: 19.1.1
+  resolution: "react-dom@npm:19.1.1"
+  dependencies:
+    scheduler: "npm:^0.26.0"
+  peerDependencies:
+    react: ^19.1.1
+  checksum: 10/9005415d2175b1f1eb4a544ad04afb29691bb7b6dd43bbdaa09932146b310b73bd4552bc772ad78fa481f409eada1560cf887606c83c1a53a922c1e30f1b3a34
+  languageName: node
+  linkType: hard
+
 "react-dom@npm:19.0.0":
   version: 19.0.0
   resolution: "react-dom@npm:19.0.0"
@@ -11779,6 +11804,19 @@ __metadata:
   languageName: node
   linkType: hard
 
+"react-native-svg@npm:^12.4.3":
+  version: 12.5.1
+  resolution: "react-native-svg@npm:12.5.1"
+  dependencies:
+    css-select: "npm:^5.1.0"
+    css-tree: "npm:^1.1.3"
+  peerDependencies:
+    react: "*"
+    react-native: ">=0.50.0"
+  checksum: 10/cb7e56c5034c8e7cfa17cbe4ec6012ac475fbbbd6d565835f7883b1743743a5b66cbefe334c00a31a8c200c0274dafa6e6382048ba63a5506d6fb59e1ed1c373
+  languageName: node
+  linkType: hard
+
 "react-native-web@npm:^0.20.0":
   version: 0.20.0
   resolution: "react-native-web@npm:0.20.0"
@@ -11908,6 +11946,13 @@ __metadata:
   version: 0.14.2
   resolution: "react-refresh@npm:0.14.2"
   checksum: 10/512abf97271ab8623486061be04b608c39d932e3709f9af1720b41573415fa4993d0009fa5138b6705b60a98f4102f744d4e26c952b14f41a0e455521c6be4cc
+  languageName: node
+  linkType: hard
+
+"react@npm:*":
+  version: 19.1.1
+  resolution: "react@npm:19.1.1"
+  checksum: 10/9801530fdc939e1a7a499422e930515b2400809cb39c2872984e99f832d233f61659a693871183dac3155c2f9b2c9dcf4440a56bd18983277ae92860e38c3a61
   languageName: node
   linkType: hard
 
@@ -12331,6 +12376,13 @@ __metadata:
   version: 0.25.0
   resolution: "scheduler@npm:0.25.0"
   checksum: 10/e661e38503ab29a153429a99203fefa764f28b35c079719eb5efdd2c1c1086522f6653d8ffce388209682c23891a6d1d32fa6badf53c35fb5b9cd0c55ace42de
+  languageName: node
+  linkType: hard
+
+"scheduler@npm:^0.26.0":
+  version: 0.26.0
+  resolution: "scheduler@npm:0.26.0"
+  checksum: 10/1ecf2e5d7de1a7a132796834afe14a2d589ba7e437615bd8c06f3e0786a3ac3434655e67aac8755d9b14e05754c177e49c064261de2673aaa3c926bc98caa002
   languageName: node
   linkType: hard
 
@@ -13538,6 +13590,15 @@ __metadata:
     punycode: "npm:^1.4.1"
     qs: "npm:^6.12.3"
   checksum: 10/e787d070f0756518b982a4653ef6cdf4d9030d8691eee2d483344faf2b530b71d302287fa63b292299455fea5075c502a5ad5f920cb790e95605847f957a65e4
+  languageName: node
+  linkType: hard
+
+"use-debounce@npm:^10.0.5":
+  version: 10.0.5
+  resolution: "use-debounce@npm:10.0.5"
+  peerDependencies:
+    react: "*"
+  checksum: 10/329e71d3c53baa3e1bc3d1cd8cba8f358d06e3594c606b8f26fc391be6ce0010704026056909d3975314900562dc963c54b1889c875e62d7971a82260cad62d4
   languageName: node
   linkType: hard
 

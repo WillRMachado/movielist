@@ -1,60 +1,118 @@
-import { Search } from '@tamagui/lucide-icons';
-import { H2, XStack, YStack, Input } from 'tamagui';
-import { ListDisplay } from '../../../components/ListDisplay';
-import { withShowsData } from './withShowsData';
-import { Show } from '../../../types/tvshow';
-import { ShowCard } from '../../../components/ShowCard';
+import { useState, useCallback, useMemo, useEffect } from "react";
+import { useRouter } from "expo-router";
+import { Show } from "../../../types/tvshow";
+import { tvmazeApi } from "../../../services/tvmaze/tvmazeApi";
+import ShowListScreen from "./ShowListScreen";
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { useDebounce } from "use-debounce";
+import { debounce } from 'lodash';
 
-interface TabOneScreenProps {
-  shows: Show[];
-  isLoading: boolean;
-  isError: boolean;
-  isFetchingNextPage: boolean;
-  searchQuery: string;
-  onSearchChange: (text: string) => void;
-  onEndReached: () => void;
+interface ApiShowResult {
+  show: Show;
 }
 
-function TabOneScreen({ 
-  shows, 
-  isLoading, 
-  isError, 
-  isFetchingNextPage, 
-  searchQuery, 
-  onSearchChange, 
-  onEndReached 
-}: TabOneScreenProps) {
-  return (
-    <YStack flex={1} backgroundColor="$background" padding="$4">
-      <H2 marginBottom="$3">TV Shows</H2>
-      
-      <XStack marginBottom="$3" alignItems="center">
-      <Search size="$1" color="$gray1" mr="$3" ml="$3"/>
-        <Input
-          flex={1}
-          placeholder="Search shows..."
-          value={searchQuery}
-          onChangeText={onSearchChange}
-          borderColor="$gray1"
-          focusStyle={{ borderColor: '$gray1' }}
-          mr="$3"
-        />
-      </XStack>
+const fetchShowsPage = async ({ pageParam = 0, query = "" }) => {
 
-      <ListDisplay
-        data={shows}
-        keyExtractor={(item) => item.id.toString()}
-        renderItem={({ item }) => <ShowCard show={item} />}
-        isLoading={isLoading}
-        isError={isError}
-        isFetchingNextPage={isFetchingNextPage}
-        onEndReached={onEndReached}
-        loadingText="Loading shows..."
-        errorText="Error loading shows. Please try again."
-        emptyText="No shows found. Try a different search term."
-      />
-    </YStack>
+  const isSearch = !!query;
+  if (isSearch) {
+    const searchResults = (await tvmazeApi.searchShows(
+      query
+    )) as ApiShowResult[];
+    return {
+      data: searchResults.map((item) => item.show),
+      nextPage: null,
+      isLastPage: true,
+    };
+  } else {
+    try {
+      const pageResults = (await tvmazeApi.getShowsByPage(pageParam)) as Show[];
+      return {
+        data: pageResults,
+        nextPage: pageParam + 1,
+        isLastPage: false,
+      };
+    } catch (error: any) {
+      if (error?.response?.status === 404) {
+        return { data: [], nextPage: null, isLastPage: true };
+      }
+      throw error;
+    }
+  }
+};
+
+const ShowListWrapper = () => {
+  const router = useRouter();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearchQuery] = useDebounce(searchQuery, 500);
+
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetching,
+    isFetchingNextPage,
+    isError,
+  } = useInfiniteQuery({
+    queryKey: ["shows", debouncedSearchQuery],
+    queryFn: ({ pageParam = 0 }) =>
+      fetchShowsPage({ pageParam, query: debouncedSearchQuery }),
+    getNextPageParam: (lastPage) => lastPage.nextPage,
+    initialPageParam: 0,
+  });
+
+  const handleShowPress = useCallback(
+    (show: Show) => {
+      router.push({
+        pathname: "/(tvShow)/(showDetails)/[id]",
+        params: { id: show.id, name: show.name },
+      });
+    },
+    [router]
   );
-}
 
-export default withShowsData(TabOneScreen);
+  const shows = data?.pages.flatMap((page) => page.data) || [];
+
+  const isSearching =
+    isFetching && !isFetchingNextPage && !!debouncedSearchQuery;
+
+  const handleSearchChange = (text: string) => {
+    setSearchQuery(text);
+  };
+
+  const debouncedFetchNextPage = useCallback(
+    debounce(() => {
+      if (hasNextPage && !isFetchingNextPage && !isSearching && !searchQuery) {
+        fetchNextPage();
+      }
+    }, 50),
+    [hasNextPage, isFetchingNextPage, isSearching, searchQuery, fetchNextPage]
+  );
+
+
+  const handleEndReached = useCallback(() => {
+    debouncedFetchNextPage();
+  }, [debouncedFetchNextPage]);
+
+
+  useEffect(() => {
+    return () => {
+      debouncedFetchNextPage.cancel();
+    };
+  }, [debouncedFetchNextPage]);
+
+
+  return (
+    <ShowListScreen
+      shows={shows}
+      isLoading={isFetching}
+      isError={isError}
+      isFetchingNextPage={isFetchingNextPage}
+      searchQuery={searchQuery}
+      onSearchChange={handleSearchChange}
+      onEndReached={handleEndReached}
+      onShowPress={handleShowPress}
+    />
+  );
+};
+
+export default ShowListWrapper;

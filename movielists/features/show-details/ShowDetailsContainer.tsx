@@ -1,14 +1,14 @@
 import { useRouter } from 'expo-router';
 import { ShowDetailsScreen } from './components/ShowDetailsScreen';
 import { useShowDetails } from './hooks/useShowDetails';
-import { Episode } from '../../../../services/tvmaze/tvmazeApi';
+import { Episode } from '../../../services/tvmaze/tvmazeApi';
 
 export const ShowDetailsContainer = () => {
   const router = useRouter();
   console.log({router});
   const { show, loading, error, expandedSeasons, toggleSeason } = useShowDetails();
 
-  const handleNavigateToEpisode = (episode: Episode & { showId: number }) => {
+  const handleNavigateToEpisode = (episode: Episode) => {
     console.log({episode})
     router.push({
       pathname: '/(tvShow)/(episodeDetails)/[id]',

@@ -2,19 +2,23 @@
 
 // Define the parameter types for each route
 export type RootStackParamList = {
-  // Tab navigator
-  '(tabs)': undefined;
+  // Main app routes
+  '(tvShow)': undefined;
   
-  // Screens
-  'show-details': {
-    id: number;
+  // TV Show routes
+  '(tvShow)/(showList)/index': undefined;
+  '(tvShow)/(showDetails)/[id]': {
+    id: string | number;
+    name?: string;
   };
-  'episode-details': {
-    id: number;
-    name: string;
-    season: number;
-    number: number;
+  
+  // Episode routes
+  '(tvShow)/(episodeDetails)/[id]': {
+    id: string | number;
+    name?: string;
     showName?: string;
+    showId?: string;
+    season?: string;
+    number?: string;
   };
-  'modal': undefined;
 };

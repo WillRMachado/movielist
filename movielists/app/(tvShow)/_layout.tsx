@@ -1,20 +1,8 @@
-import { Link, Stack } from "expo-router";
-import { Button, useTheme } from "tamagui";
-import { Atom } from "@tamagui/lucide-icons";
-import { RouteProp } from "@react-navigation/native";
+import { Stack } from "expo-router";
+import { useTheme } from "tamagui";
+import { RootStackParamList } from "../../types/navigation";
 
-type ShowDetailsParams = {
-  id: string;
-  name?: string;
-};
-
-type RootStackParamList = {
-  "(showList)/index": undefined;
-  "(showDetails)/[id]": ShowDetailsParams;
-  "(episodeDetails)/[id]": { id: string };
-};
-
-export default function StackLayout() {
+export default function TVShowLayout() {
   const theme = useTheme();
 
   return (
@@ -27,6 +15,7 @@ export default function StackLayout() {
           color: theme.color.val,
         },
         headerTintColor: theme.color.val,
+        headerBackTitle: "Back",
       }}
     >
       <Stack.Screen
@@ -35,18 +24,22 @@ export default function StackLayout() {
           title: "TV Shows",
         }}
       />
-
       <Stack.Screen
         name="(showDetails)/[id]"
         options={({ route }) => ({
-          title: (route.params as ShowDetailsParams)?.name || "Show",
+          title: (route.params as RootStackParamList['(tvShow)/(showDetails)/[id]'])?.name || "Show Details",
+          headerBackTitle: "TV Shows",
         })}
       />
       <Stack.Screen
         name="(episodeDetails)/[id]"
-        options={({ route }) => ({
-          title: (route.params as ShowDetailsParams)?.name || "Episode",
-        })}
+        options={({ route }) => {
+          const params = route.params as RootStackParamList['(tvShow)/(episodeDetails)/[id]'];
+          return {
+            title: params?.name || "Episode Details",
+            headerBackTitle: params?.showName || "Back to Show",
+          };
+        }}
       />
     </Stack>
   );
