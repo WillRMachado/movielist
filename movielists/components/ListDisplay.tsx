@@ -1,21 +1,21 @@
 import React from 'react';
-import { FlatList, FlatListProps, ListRenderItem, StyleSheet, View, ViewStyle } from 'react-native';
-import { YStack, Paragraph, Spinner } from 'tamagui';
+import { FlatList, FlatListProps, ListRenderItem, ViewStyle } from 'react-native';
+import { YStack, Paragraph, Spinner, styled } from 'tamagui';
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  footer: {
-    paddingVertical: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  loadingText: {
-    marginTop: 8,
-  },
+const Container = styled(YStack, {
+  flex: 1,
+  alignItems: 'center',
+  justifyContent: 'center',
+});
+
+const Footer = styled(YStack, {
+  paddingVertical: '$4',
+  alignItems: 'center',
+  justifyContent: 'center',
+});
+
+const LoadingText = styled(Paragraph, {
+  marginTop: '$2',
 });
 
 type ListDisplayProps<T> = {
@@ -46,36 +46,34 @@ export function ListDisplay<T>({
   const ListFooterComponent = () => {
     if (!isFetchingNextPage) return null;
     return (
-      <View style={styles.footer}>
+      <Footer>
         <Spinner size="small" color="$blue10" />
-      </View>
+      </Footer>
     );
   };
 
-  const containerStyle = styles.container;
-
   if (isLoading) {
     return (
-      <View style={containerStyle}>
+      <Container>
         <Spinner size="large" color="$blue10" />
-        <Paragraph style={styles.loadingText}>{loadingText}</Paragraph>
-      </View>
+        <LoadingText>{loadingText}</LoadingText>
+      </Container>
     );
   }
 
   if (isError) {
     return (
-      <View style={containerStyle}>
+      <Container>
         <Paragraph>{errorText}</Paragraph>
-      </View>
+      </Container>
     );
   }
 
   if (data.length === 0) {
     return (
-      <View style={containerStyle}>
+      <Container>
         <Paragraph>{emptyText}</Paragraph>
-      </View>
+      </Container>
     );
   }
 

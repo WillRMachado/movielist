@@ -26,19 +26,20 @@ function TabOneScreen({
   onEndReached 
 }: TabOneScreenProps) {
   return (
-    <YStack style={{ flex: 1, backgroundColor: '#fff', padding: 12 }}>
-      <H2 style={{ marginBottom: 12 }}>TV Shows</H2>
+    <YStack flex={1} backgroundColor="$background" padding="$4">
+      <H2 marginBottom="$3">TV Shows</H2>
       
-      <XStack style={{ marginBottom: 12, alignItems: 'center', gap: 8 }}>
+      <XStack marginBottom="$3" alignItems="center">
+      <Search size="$1" color="$gray1" mr="$3" ml="$3"/>
         <Input
           flex={1}
           placeholder="Search shows..."
           value={searchQuery}
           onChangeText={onSearchChange}
-          borderColor="gray"
-          focusStyle={{ borderColor: 'blue' }}
+          borderColor="$gray1"
+          focusStyle={{ borderColor: '$gray1' }}
+          mr="$3"
         />
-        <Search size={16} color="gray" />
       </XStack>
 
       <ListDisplay
