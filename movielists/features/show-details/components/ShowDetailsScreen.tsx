@@ -1,35 +1,6 @@
-import { useLocalSearchParams, useRouter, Link } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
-import { H1, H2, H3, Image, Paragraph, Text, View, XStack, YStack } from 'tamagui';
-
-import { tvmazeApi } from '../../services/tvmaze/tvmazeApi';
-
-type ShowDetailsParams = {
-  id: string;
-};
-
-type ShowDetails = {
-  id: number;
-  name: string;
-  image?: {
-    medium: string;
-    original: string;
-  };
-  summary?: string;
-  rating?: {
-    average?: number;
-  };
-  genres?: string[];
-  schedule?: {
-    time: string;
-    days: string[];
-  };
-  _embedded?: {
-    episodes: Episode[];
-    seasons: Season[];
-  };
-};
+import { StyleSheet } from 'react-native';
+import { H1, H2, H3, Image, Text, View, XStack, YStack } from 'tamagui';
+import { ShowDetails } from '../hooks/useShowDetails';
 
 type Episode = {
   id: number;
@@ -43,64 +14,27 @@ type Episode = {
   };
 };
 
-type Season = {
-  id: number;
-  number: number;
-  episodeOrder: number;
+type ShowDetailsScreenProps = {
+  show: ShowDetails | null;
+  loading: boolean;
+  error: string;
+  expandedSeasons: Record<number, boolean>;
+  onToggleSeason: (seasonNumber: number) => void;
+  onNavigateToEpisode: (episode: Episode) => void;
 };
 
-export default function ShowDetailsScreen() {
-  const params = useLocalSearchParams<ShowDetailsParams>();
-  const router = useRouter();
-  const [show, setShow] = useState<ShowDetails | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [expandedSeasons, setExpandedSeasons] = useState<Record<number, boolean>>({});
-
-  useEffect(() => {
-    const loadShowDetails = async () => {
-      try {
-        setLoading(true);
-        if (params.id) {
-          const showId = parseInt(params.id, 10);
-          const showData = await tvmazeApi.getShowById(showId);
-          setShow(showData);
-        }
-      } catch (error) {
-        console.error('Error loading show details:', error);
-        setError('Failed to load show details');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadShowDetails();
-  }, [params.id]);
-
-  const toggleSeason = (seasonNumber: number) => {
-    setExpandedSeasons(prev => ({
-      ...prev,
-      [seasonNumber]: !prev[seasonNumber],
-    }));
-  };
-
-  const navigateToEpisode = (episode: Episode) => {
-    router.push({
-      pathname: '/(tabs)/episode-details',
-      params: {
-        id: show?.id.toString(),
-        name: episode.name,
-        season: episode.season.toString(),
-        number: episode.number.toString(),
-        showName: show?.name,
-      },
-    });
-  };
-
+export const ShowDetailsScreen = ({
+  show,
+  loading,
+  error,
+  expandedSeasons,
+  onToggleSeason,
+  onNavigateToEpisode,
+}: ShowDetailsScreenProps) => {
   if (loading) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" />
+        <Text>Loading...</Text>
       </View>
     );
   }
@@ -124,10 +58,10 @@ export default function ShowDetailsScreen() {
   }, {});
 
   return (
-    <ScrollView style={styles.container}>
+    <View style={styles.container}>
       <YStack p="$4" space="$4">
         {/* Header with show image and basic info */}
-        <XStack space="$4" style={{ alignItems: 'center' }}>
+        <XStack space="$4" style={{ alignItems: 'flex-start' }}>
           {show.image?.medium && (
             <Image
               source={{ uri: show.image.medium }}
@@ -180,16 +114,16 @@ export default function ShowDetailsScreen() {
           <H2 fontSize={20}>Episodes</H2>
           {seasons.map(season => (
             <YStack key={season.id} space="$2">
-              <TouchableOpacity onPress={() => toggleSeason(season.number)}>
+              <YStack onPress={() => onToggleSeason(season.number)}>
                 <H3>
                   Season {season.number} ({episodesBySeason[season.number]?.length || 0} episodes)
                 </H3>
-              </TouchableOpacity>
+              </YStack>
               
               {expandedSeasons[season.number] && episodesBySeason[season.number]?.map(episode => (
-                <TouchableOpacity 
+                <YStack 
                   key={episode.id} 
-                  onPress={() => navigateToEpisode(episode)}
+                  onPress={() => onNavigateToEpisode(episode)}
                   style={styles.episodeCard}
                 >
                   <XStack space={12}>
@@ -200,28 +134,27 @@ export default function ShowDetailsScreen() {
                         resizeMode="cover"
                       />
                     )}
-                    <YStack flex={1} space={4}>
-                      <Text fontWeight="bold">
-                        {episode.number}. {episode.name}
-                      </Text>
+                    <YStack flex={1}>
+                      <Text fontWeight="bold">{episode.name}</Text>
+                      <Text>Season {episode.season}, Episode {episode.number}</Text>
                       {episode.summary && (
-                        <Text numberOfLines={2} style={styles.episodeSummary}>
+                        <Text numberOfLines={2}>
                           {episode.summary.replace(/<[^>]*>/g, '')}
                         </Text>
                       )}
                     </YStack>
                   </XStack>
-                </TouchableOpacity>
+                </YStack>
               ))}
             </YStack>
           ))}
         </YStack>
       </YStack>
-    </ScrollView>
+    </View>
   );
-}
+};
 
-const styles = {
+const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
@@ -232,18 +165,14 @@ const styles = {
     borderRadius: 8,
   },
   episodeCard: {
-    backgroundColor: '#f5f5f5',
+    backgroundColor: '#f8f9fa',
     borderRadius: 8,
     padding: 12,
-    marginLeft: 16,
+    marginBottom: 8,
   },
   episodeImage: {
     width: 80,
     height: 60,
     borderRadius: 4,
   },
-  episodeSummary: {
-    fontSize: 12,
-    color: '#666',
-  },
-};
+});

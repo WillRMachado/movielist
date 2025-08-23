@@ -1,10 +1,9 @@
 import { Search } from '@tamagui/lucide-icons';
-import { H2, Paragraph, XStack, YStack, Input, Spinner } from 'tamagui';
-import { ListDisplay } from '../../components/ListDisplay';
-import { withShowsData, Show } from './withShowsData';
-import { FlatList } from 'react-native';
-import { ListFooter } from '../../components/ListFooter';
-import { ShowCard } from '../../components/ShowCard';
+import { H2, XStack, YStack, Input } from 'tamagui';
+import { ListDisplay } from '../../../components/ListDisplay';
+import { withShowsData } from './withShowsData';
+import { Show } from '../../../types/tvshow';
+import { ShowCard } from '../../../components/ShowCard';
 
 interface TabOneScreenProps {
   shows: Show[];

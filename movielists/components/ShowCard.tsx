@@ -1,6 +1,6 @@
 import { Link } from 'expo-router';
-import { H3, Image, Paragraph, XStack, YStack } from 'tamagui';
-import { Show } from '../app/(tabs)/withShowsData';
+import { H4, Image, Paragraph, XStack, YStack } from 'tamagui';
+import { Show } from '../types/tvshow';
 
 interface ShowCardProps {
   show: Show;
@@ -8,19 +8,24 @@ interface ShowCardProps {
 
 export function ShowCard({ show }: ShowCardProps) {
   return (
-    <Link href={`/show-details?id=${show.id}`} asChild>
+    <Link href={{
+      pathname: '/(tvShow)/(showDetails)/[id]',
+      params: { 
+        id: show.id.toString(),
+        name: show.name 
+      }
+    } as const} asChild>
       <XStack gap="$3" padding="$3" borderBottomWidth={1} borderBottomColor="$gray0">
         {show.image?.medium && (
           <Image
             source={{ uri: show.image.medium }}
-            width={80}
-            height={120}
+            width={110}
+            height={150}
             borderRadius="$2"
-            resizeMode="cover"
           />
         )}
         <YStack flex={1} gap="$1.5">
-          <H3 numberOfLines={1} ellipsizeMode="tail">{show.name}</H3>
+          <H4 numberOfLines={1} ellipsizeMode="tail">{show.name}</H4>
           {show.rating?.average && (
             <XStack gap="$1" alignItems="center">
               <Paragraph fontWeight="bold">Rating:</Paragraph>

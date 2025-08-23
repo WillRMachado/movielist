@@ -1,21 +1,9 @@
+import { Show } from '../../types/tvshow';
+
 const API_BASE_URL = 'https://api.tvmaze.com';
 
-export interface Show {
-  id: number;
-  name: string;
-  image?: {
-    medium: string;
-    original: string;
-  };
-  summary?: string;
-  rating?: {
-    average?: number;
-  };
-  genres?: string[];
-  schedule?: {
-    time: string;
-    days: string[];
-  };
+// Extend the Show type to include the _embedded property for API responses
+export interface ShowWithEmbedded extends Show {
   _embedded?: {
     episodes: Episode[];
     seasons: Season[];
@@ -73,30 +61,13 @@ async function apiRequest<T>(endpoint: string, params?: Record<string, string | 
 // TVMaze API service
 export const tvmazeApi = {
   // Search for shows
-  searchShows: async (query: string) => {
-    try {
-      return await apiRequest('/search/shows', { q: query });
-    } catch (error) {
-      console.error('Error searching shows:', error);
-      throw error;
-    }
+  searchShows: async (query: string): Promise<{ show: Show }[]> => {
+    return apiRequest(`/search/shows?q=${encodeURIComponent(query)}`);
   },
 
   // Get show details by ID
-  getShowById: async (id: number): Promise<Show> => {
-    try {
-      const show = await apiRequest<Show>(`/shows/${id}`);
-      return {
-        ...show,
-        _embedded: {
-          episodes: await tvmazeApi.getShowEpisodes(id),
-          seasons: await tvmazeApi.getShowSeasons(id),
-        },
-      };
-    } catch (error) {
-      console.error(`Error fetching show with ID ${id}:`, error);
-      throw error;
-    }
+  getShowById: async (id: number): Promise<ShowWithEmbedded> => {
+    return apiRequest(`/shows/${id}?embed[]=episodes&embed[]=seasons`);
   },
 
   // Get show episodes
@@ -142,7 +113,7 @@ export const tvmazeApi = {
   // Get shows by page (20 shows per page)
   getShowsByPage: async (page: number = 0): Promise<Show[]> => {
     try {
-      return await apiRequest<Show[]>('/shows', { page });
+      return await apiRequest<Show[]>(`/shows?page=${page}`);
     } catch (error) {
       console.error(`Error fetching shows page ${page}:`, error);
       throw error;
