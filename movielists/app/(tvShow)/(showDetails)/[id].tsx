@@ -43,7 +43,7 @@ export default function ShowDetails() {
 
   const handleNavigateToEpisode = (episode: Episode) => {
     router.push({
-      pathname: "/(tvShow)/(episodeDetails)/[id]",
+      pathname: "/(tvShow)/(episodeDetails)/[id]" as const,
       params: {
         id: episode.id.toString(),
         showId: show?.id.toString(),
@@ -52,7 +52,7 @@ export default function ShowDetails() {
         number: episode.number.toString(),
         showName: show?.name,
       },
-    });
+    } as any);
   };
 
   const seasons = show?.seasons || show?._embedded?.seasons || [];

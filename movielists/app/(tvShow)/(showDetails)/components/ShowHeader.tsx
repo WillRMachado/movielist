@@ -1,8 +1,10 @@
 import { Image, Text, XStack, YStack, H4 } from "tamagui";
-import { ShowDetails } from "../../../../features/show-details/hooks/useShowDetails";
+import { Show } from "../../../../types/tvshow";
+
+
 
 type ShowHeaderProps = {
-  show: ShowDetails;
+  show: Show;
 };
 
 const ShowHeader = ({ show }: ShowHeaderProps) => {

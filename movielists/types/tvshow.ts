@@ -56,4 +56,10 @@ export interface Show {
       href: string;
     };
   };
+
+  _embedded?: {
+    seasons?: any[];
+    episodes?: any[];
+    cast?: any[];
+  };
 }

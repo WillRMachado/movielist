@@ -91,9 +91,9 @@ const ShowListWrapper = () => {
   const handleShowPress = useCallback(
     (show: Show) => {
       router.push({
-        pathname: "/(tvShow)/(showDetails)/[id]",
-        params: { id: show.id, name: show.name },
-      });
+        pathname: "/(tvShow)/(showDetails)/[id]" as const,
+        params: { id: show.id.toString(), name: show.name },
+      } as any);
     },
     [router]
   );
