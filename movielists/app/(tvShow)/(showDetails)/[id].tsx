@@ -4,10 +4,9 @@ import { ShowDetailsContainer } from "../../../features/show-details/ShowDetails
 import { useRouter } from "expo-router";
 import { useShowDetails } from "../../../features/show-details/hooks/useShowDetails";
 import { Episode } from "../../../services/tvmaze/tvmazeApi";
-import { ShowDetailsScreen } from "../../../features/show-details/components/ShowDetailsScreen";
+import { ShowDetailsScreen } from "./ShowDetailsScreen";
 
 export default function ShowDetails() {
-  // export const ShowDetailsContainer = () => {
   const router = useRouter();
   console.log({ router });
   const { show, loading, error, expandedSeasons, toggleSeason } =
@@ -27,6 +26,19 @@ export default function ShowDetails() {
     });
   };
 
+  const seasons = show?.seasons || [];
+  const episodes = show?.episodes || [];
+  const episodesBySeason = episodes.reduce<Record<number, Episode[]>>(
+    (acc, episode) => {
+      if (!acc[episode.season]) {
+        acc[episode.season] = [];
+      }
+      acc[episode.season].push(episode);
+      return acc;
+    },
+    {}
+  );
+
   return (
     <ShowDetailsScreen
       show={show}
@@ -35,6 +47,8 @@ export default function ShowDetails() {
       expandedSeasons={expandedSeasons}
       onToggleSeason={toggleSeason}
       onNavigateToEpisode={handleNavigateToEpisode}
+      seasons={seasons}
+      episodesBySeason={episodesBySeason}
     />
   );
 

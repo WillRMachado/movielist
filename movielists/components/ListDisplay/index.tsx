@@ -5,9 +5,9 @@ import {
   ViewStyle,
 } from "react-native";
 import { ListFooter } from "./components/ListFooter";
-import { LoadingDisplay } from "./components/LoadingDisplay";
-import { ErrorDisplay } from "./components/ErrorDisplay";
-import { EmptyDisplay } from "./components/EmptyDisplay";
+import { LoadingDisplay } from "../LoadingDisplay";
+import { ErrorDisplay } from "../ErrorDisplay";
+import { EmptyDisplay } from "../EmptyDisplay";
 
 type ListDisplayProps<T> = {
   data: T[];

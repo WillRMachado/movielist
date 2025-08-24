@@ -1,8 +1,22 @@
 import { StyleSheet } from "react-native";
-import { H1, H2, H3, H4, H5, H6, Image, Text, View, XStack, YStack } from "tamagui";
-import { ChevronDown } from '@tamagui/lucide-icons';
+import {
+  H1,
+  H2,
+  H3,
+  H4,
+  H5,
+  H6,
+  Image,
+  Text,
+  View,
+  XStack,
+  YStack,
+} from "tamagui";
+import { ChevronDown } from "@tamagui/lucide-icons";
 import { ShowDetails } from "../../../features/show-details/hooks/useShowDetails";
 import { ScrollView } from "react-native";
+import { LoadingDisplay } from "../../../components/LoadingDisplay";
+import { ErrorDisplay } from "../../../components/ErrorDisplay";
 
 type Episode = {
   id: number;
@@ -23,6 +37,8 @@ type ShowDetailsScreenProps = {
   expandedSeasons: Record<number, boolean>;
   onToggleSeason: (seasonNumber: number) => void;
   onNavigateToEpisode: (episode: Episode) => void;
+  seasons: any[];
+  episodesBySeason: Record<number, Episode[]>;
 };
 
 export const ShowDetailsScreen = ({
@@ -32,62 +48,39 @@ export const ShowDetailsScreen = ({
   expandedSeasons,
   onToggleSeason,
   onNavigateToEpisode,
+  seasons,
+  episodesBySeason,
 }: ShowDetailsScreenProps) => {
   if (loading) {
-    return (
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <Text>Loading...</Text>
-      </View>
-    );
+    return <LoadingDisplay />;
   }
 
   if (error || !show) {
-    return (
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <Text>{error || "Show not found"}</Text>
-      </View>
-    );
+    return <ErrorDisplay text={error || "Show not found"} />;
   }
-
-  const seasons = show._embedded?.seasons || [];
-  const episodes = show._embedded?.episodes || [];
-  const episodesBySeason = episodes.reduce<Record<number, Episode[]>>(
-    (acc, episode) => {
-      if (!acc[episode.season]) {
-        acc[episode.season] = [];
-      }
-      acc[episode.season].push(episode);
-      return acc;
-    },
-    {}
-  );
 
   return (
     <View style={styles.container}>
-      <YStack p="$4" mb="$20" space="$4">
+      <YStack p="$4" mb="$20" gap="$4">
         {/* Header with show image and basic info */}
-        <XStack space="$4" style={{ alignItems: "flex-start" }}>
+        <XStack gap="$4" style={{ alignItems: "flex-start" }}>
           {show.image?.medium && (
-            <Image
-              source={{ uri: show.image.medium }}
-              style={styles.poster}
-              resizeMode="cover"
-            />
+            <Image source={{ uri: show.image.medium }} style={styles.poster} />
           )}
-          <YStack flex={1} space={8} style={{ alignItems: "flex-start" }}>
+          <YStack flex={1} style={{ alignItems: "flex-start" }}>
             <H1 fontSize={24} fontWeight="bold">
               {show.name}
             </H1>
 
             {show.rating?.average && (
-              <XStack space={4} style={{ alignItems: "center" }}>
+              <XStack gap={4} style={{ alignItems: "center" }}>
                 <Text fontWeight="bold">Rating:</Text>
                 <Text>{show.rating.average}/10</Text>
               </XStack>
             )}
 
             {show.schedule && (
-              <YStack space={4}>
+              <YStack gap={4}>
                 <Text fontWeight="bold">Schedule:</Text>
                 <Text>
                   {show.schedule.days?.join(", ")} at {show.schedule.time}
@@ -96,7 +89,7 @@ export const ShowDetailsScreen = ({
             )}
 
             {show.genres && show.genres.length > 0 && (
-              <YStack space={4}>
+              <YStack gap={4}>
                 <Text fontWeight="bold">Genres:</Text>
                 <XStack flexWrap="wrap" gap={4}>
                   {show.genres.map((genre) => (
@@ -123,8 +116,11 @@ export const ShowDetailsScreen = ({
             <H5>Episodes</H5>
 
             {seasons.map((season, index) => (
-              <YStack key={season.id} mb={index === seasons.length - 1 ? '$10' : '0'}>
-                <XStack 
+              <YStack
+                key={season.id}
+                mb={index === seasons.length - 1 ? "$10" : "0"}
+              >
+                <XStack
                   onPress={() => onToggleSeason(season.number)}
                   justifyContent="space-between"
                   alignItems="center"
@@ -134,10 +130,10 @@ export const ShowDetailsScreen = ({
                     Season {season.number} (
                     {episodesBySeason[season.number]?.length || 0} episodes)
                   </H6>
-                  <ChevronDown 
-                    size="$1" 
+                  <ChevronDown
+                    size="$1"
                     animation="lazy"
-                    rotate={expandedSeasons[season.number] ? '180deg' : '0deg'}
+                    rotate={expandedSeasons[season.number] ? "180deg" : "0deg"}
                     mr="$3"
                   />
                 </XStack>
@@ -149,7 +145,7 @@ export const ShowDetailsScreen = ({
                       onPress={() => onNavigateToEpisode(episode)}
                       style={styles.episodeCard}
                     >
-                      <XStack space={12}>
+                      <XStack gap={12}>
                         {episode.image?.medium && (
                           <Image
                             source={{ uri: episode.image.medium }}
