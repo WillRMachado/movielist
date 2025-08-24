@@ -27,8 +27,6 @@ function ShowListScreen({
 }: ShowListProps) {
   return (
     <YStack flex={1} backgroundColor="$background" padding="$4">
-      <H2 marginBottom="$3">TV Shows</H2>
-
       <XStack marginBottom="$3" alignItems="center">
         <Search size="$1" color="$gray1" mr="$3" ml="$3" />
         <Input
