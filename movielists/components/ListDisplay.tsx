@@ -4,10 +4,10 @@ import {
   ListRenderItem,
   ViewStyle,
 } from "react-native";
-import { ListFooter } from "./components/ListFooter";
-import { LoadingDisplay } from "../LoadingDisplay";
-import { ErrorDisplay } from "../ErrorDisplay";
-import { EmptyDisplay } from "../EmptyDisplay";
+import { ListFooter } from "./ListFooter";
+import { LoadingDisplay } from "./LoadingDisplay";
+import { ErrorDisplay } from "./ErrorDisplay";
+import { EmptyDisplay } from "./EmptyDisplay";
 
 type ListDisplayProps<T> = {
   data: T[];
@@ -49,9 +49,10 @@ export function ListDisplay<T>({
         )
       }
 
-      onEndReachedThreshold={20}
-      ListFooterComponent={<ListFooter isVisible={isFetchingNextPage} />}
+      onEndReachedThreshold={0.5} // Trigger when user scrolls within half a screen length of the bottom
+      ListFooterComponent={isFetchingNextPage ? <ListFooter isLoading={true} /> : null}
       contentContainerStyle={[{ flexGrow: 1 }, contentContainerStyle]}
+      onEndReached={rest.onEndReached}
       {...rest}
     />
   );

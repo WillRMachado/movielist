@@ -1,6 +1,6 @@
 import { StyleSheet, ScrollView } from "react-native";
 import { Text, View, XStack, YStack } from "tamagui";
-import { ShowDetails } from "../../../features/show-details/hooks/useShowDetails";
+import type { ShowDetails } from "./[id]";
 import { LoadingDisplay } from "../../../components/LoadingDisplay";
 import { ErrorDisplay } from "../../../components/ErrorDisplay";
 import ShowHeader from "./components/ShowHeader";
@@ -10,7 +10,7 @@ import type { Episode } from "./components/EpisodeCard";
 type ShowDetailsScreenProps = {
   show: ShowDetails | null;
   loading: boolean;
-  error: string;
+  error: string | null;
   expandedSeasons: Record<number, boolean>;
   onToggleSeason: (seasonNumber: number) => void;
   onNavigateToEpisode: (episode: Episode) => void;

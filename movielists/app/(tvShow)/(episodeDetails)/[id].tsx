@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
 import { ScrollView } from 'react-native';
+import { useQuery } from '@tanstack/react-query';
 import { tvmazeApi } from '../../../services/tvmaze/tvmazeApi';
 import EpisodeDetailsScreen from './EpisodeDetailsScreen';
 
@@ -27,41 +27,28 @@ type EpisodeDetails = {
 
 const EpisodeDetailsContainer = () => {
   const params = useLocalSearchParams();
-  const [episode, setEpisode] = useState<EpisodeDetails | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  
+  const showId = params.showId ? parseInt(params.showId as string, 10) : null;
+  const season = params.season ? parseInt(params.season as string, 10) : null;
+  const number = params.number ? parseInt(params.number as string, 10) : null;
 
-  useEffect(() => {
-    const loadEpisodeDetails = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        
-        if (params.id && params.season && params.number) {
-          const showId = parseInt(params.showId as string, 10);
-          const season = parseInt(params.season as string, 10);
-          const number = parseInt(params.number as string, 10);
-          
-          const episodeData = await tvmazeApi.getEpisodeByNumber(showId, season, number);
-          setEpisode(episodeData);
-        }
-      } catch (err) {
-        console.error('Error loading episode details:', err);
-        setError('Failed to load episode details');
-      } finally {
-        setLoading(false);
+  const { data: episode, isLoading, error } = useQuery<EpisodeDetails, Error>({
+    queryKey: ['episode', showId, season, number],
+    queryFn: async () => {
+      if (!showId || !season || !number) {
+        throw new Error('Missing required parameters');
       }
-    };
-
-    loadEpisodeDetails();
-  }, [params.id, params.season, params.number, params.showId]);
+      return await tvmazeApi.getEpisodeByNumber(showId, season, number);
+    },
+    enabled: !!showId && !!season && !!number,
+  });
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: '#fff' }}>
       <EpisodeDetailsScreen 
-        episode={episode}
-        loading={loading}
-        error={error}
+        episode={episode || null}
+        loading={isLoading}
+        error={error?.message || null}
       />
     </ScrollView>
   );

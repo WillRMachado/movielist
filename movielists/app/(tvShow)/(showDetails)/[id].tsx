@@ -3,9 +3,10 @@ import { Episode, Season } from "../../../services/tvmaze/tvmazeApi";
 import { Show } from "../../../types/tvshow";
 import { tvmazeApi } from "../../../services/tvmaze/tvmazeApi";
 import ShowDetailsScreen from "./ShowDetailsScreen";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 
-type ShowDetails = Show & {
+export type ShowDetails = Show & {
   _embedded?: {
     episodes: Episode[];
     seasons: Season[];
@@ -17,29 +18,21 @@ type ShowDetails = Show & {
 export default function ShowDetails() {
   const router = useRouter();
   const params = useLocalSearchParams<{ id: string }>();
-  const [show, setShow] = useState<ShowDetails | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [expandedSeasons, setExpandedSeasons] = useState<
-    Record<number, boolean>
-  >({});
+  const [expandedSeasons, setExpandedSeasons] = useState<Record<number, boolean>>({});
 
-  const loadShowDetails = async () => {
-    try {
-      setLoading(true);
-      if (params.id) {
-        const showId = parseInt(params.id, 10);
-        const showData = await tvmazeApi.getShowById(showId);
-
-        setShow(showData);
-      }
-    } catch (err) {
-      console.error("Error loading show details:", err);
-      setError("Failed to load show details");
-    } finally {
-      setLoading(false);
-    }
-  };
+  const {
+    data: show,
+    isLoading,
+    error,
+  } = useQuery<ShowDetails, Error>({
+    queryKey: ['show', params.id],
+    queryFn: async () => {
+      if (!params.id) throw new Error('No show ID provided');
+      const showId = Number(params.id);
+      return tvmazeApi.getShowById(showId);
+    },
+    enabled: !!params.id,
+  });
 
   const toggleSeason = (seasonNumber: number) => {
     setExpandedSeasons((prev) => ({
@@ -75,15 +68,11 @@ export default function ShowDetails() {
     {}
   );
 
-  useEffect(() => {
-    loadShowDetails();
-  }, [params.id]);
-
   return (
     <ShowDetailsScreen
-      show={show}
-      loading={loading}
-      error={error}
+      show={show || null}
+      loading={isLoading}
+      error={error?.message || null}
       expandedSeasons={expandedSeasons}
       onToggleSeason={toggleSeason}
       onNavigateToEpisode={handleNavigateToEpisode}

@@ -1,43 +1,71 @@
-import { useState, useCallback, useMemo, useEffect } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { useRouter } from "expo-router";
 import { Show } from "../../../types/tvshow";
 import { tvmazeApi } from "../../../services/tvmaze/tvmazeApi";
 import ShowListScreen from "./ShowListScreen";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useQuery,
+  UseQueryResult,
+  InfiniteData,
+} from "@tanstack/react-query";
 import { useDebounce } from "use-debounce";
 import { debounce } from 'lodash';
 
-interface ApiShowResult {
-  show: Show;
+interface ShowsPageResponse {
+  data: Show[];
+  nextPage: number | null;
+  isLastPage: boolean;
 }
 
-const fetchShowsPage = async ({ pageParam = 0, query = "" }) => {
 
-  const isSearch = !!query;
-  if (isSearch) {
-    const searchResults = (await tvmazeApi.searchShows(
-      query
-    )) as ApiShowResult[];
+const fetchShowsPage = async (
+  pageParam: number
+): Promise<ShowsPageResponse> => {
+  try {
+    const pageResults = await tvmazeApi.getShowsByPage(pageParam);
+    const isLastPage = pageResults.length === 0;
     return {
-      data: searchResults.map((item) => item.show),
-      nextPage: null,
-      isLastPage: true,
+      data: pageResults,
+      nextPage: isLastPage ? null : pageParam + 1,
+      isLastPage,
     };
-  } else {
-    try {
-      const pageResults = (await tvmazeApi.getShowsByPage(pageParam)) as Show[];
-      return {
-        data: pageResults,
-        nextPage: pageParam + 1,
-        isLastPage: false,
-      };
-    } catch (error: any) {
-      if (error?.response?.status === 404) {
-        return { data: [], nextPage: null, isLastPage: true };
-      }
-      throw error;
+  } catch (error: any) {
+    if (error?.response?.status === 404) {
+      return { data: [], nextPage: null, isLastPage: true };
     }
+    throw error;
   }
+};
+
+const searchShows = async (query: string): Promise<Show[]> => {
+  if (!query.trim()) return [];
+  const searchResults = await tvmazeApi.searchShows(query);
+  return searchResults.map((item: { show: Show }) => item.show);
+};
+
+const useShowsQuery = () => {
+  return useInfiniteQuery<ShowsPageResponse, Error, InfiniteData<ShowsPageResponse>, string[], number>({
+    queryKey: ["shows"],
+    queryFn: ({ pageParam }) => {
+      return fetchShowsPage(pageParam);
+    },
+    getNextPageParam: (lastPage) => {
+      return lastPage.isLastPage ? null : lastPage.nextPage;
+    },
+    initialPageParam: 0,
+    getPreviousPageParam: () => undefined,
+    placeholderData: (previousData) => previousData,
+    refetchOnWindowFocus: false,
+  });
+};
+
+const useSearchShowsQuery = (query: string): UseQueryResult<Show[], Error> => {
+  return useQuery({
+    queryKey: ["search", query],
+    queryFn: () => searchShows(query),
+    enabled: !!query.trim(),
+  });
 };
 
 const ShowListWrapper = () => {
@@ -46,19 +74,19 @@ const ShowListWrapper = () => {
   const [debouncedSearchQuery] = useDebounce(searchQuery, 500);
 
   const {
-    data,
+    data: showsData,
     fetchNextPage,
     hasNextPage,
-    isFetching,
     isFetchingNextPage,
-    isError,
-  } = useInfiniteQuery({
-    queryKey: ["shows", debouncedSearchQuery],
-    queryFn: ({ pageParam = 0 }) =>
-      fetchShowsPage({ pageParam, query: debouncedSearchQuery }),
-    getNextPageParam: (lastPage) => lastPage.nextPage,
-    initialPageParam: 0,
-  });
+    isFetching: isFetchingShows,
+    isError: isShowsError,
+  } = useShowsQuery();
+
+  const {
+    data: searchResults = [],
+    isFetching: isSearching,
+    isError: isSearchError,
+  } = useSearchShowsQuery(debouncedSearchQuery);
 
   const handleShowPress = useCallback(
     (show: Show) => {
@@ -70,29 +98,18 @@ const ShowListWrapper = () => {
     [router]
   );
 
-  const shows = data?.pages.flatMap((page) => page.data) || [];
-
-  const isSearching =
-    isFetching && !isFetchingNextPage && !!debouncedSearchQuery;
-
   const handleSearchChange = (text: string) => {
     setSearchQuery(text);
   };
 
   const debouncedFetchNextPage = useCallback(
     debounce(() => {
-      if (hasNextPage && !isFetchingNextPage && !isSearching && !searchQuery) {
+      if (hasNextPage && !isFetchingNextPage) {
         fetchNextPage();
       }
-    }, 50),
-    [hasNextPage, isFetchingNextPage, isSearching, searchQuery, fetchNextPage]
+    }, 300, { leading: true, trailing: false }),
+    [hasNextPage, isFetchingNextPage, fetchNextPage]
   );
-
-
-  const handleEndReached = useCallback(() => {
-    debouncedFetchNextPage();
-  }, [debouncedFetchNextPage]);
-
 
   useEffect(() => {
     return () => {
@@ -100,13 +117,28 @@ const ShowListWrapper = () => {
     };
   }, [debouncedFetchNextPage]);
 
+  const handleEndReached = useCallback(() => {
+    if (debouncedSearchQuery) return; 
+    
+    if (hasNextPage && !isFetchingNextPage) {
+      debouncedFetchNextPage();
+    }
+  }, [debouncedSearchQuery, hasNextPage, isFetchingNextPage, debouncedFetchNextPage]);
+
+  const shows = debouncedSearchQuery
+    ? searchResults
+    : showsData?.pages.flatMap((page) => page.data) || [];
+
+  const isLoading = debouncedSearchQuery ? isSearching : isFetchingShows;
+  const isError = debouncedSearchQuery ? isSearchError : isShowsError;
+  
 
   return (
     <ShowListScreen
       shows={shows}
-      isLoading={isFetching}
+      isLoading={isLoading}
       isError={isError}
-      isFetchingNextPage={isFetchingNextPage}
+      isFetchingNextPage={isFetchingNextPage && !debouncedSearchQuery}
       searchQuery={searchQuery}
       onSearchChange={handleSearchChange}
       onEndReached={handleEndReached}
