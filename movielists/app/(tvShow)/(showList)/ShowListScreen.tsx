@@ -3,6 +3,7 @@ import { H2, XStack, YStack, Input } from "tamagui";
 import { ListDisplay } from "../../../components/ListDisplay";
 import { Show } from "../../../types/tvshow";
 import { ShowCard } from "../../../components/ShowCard";
+import { useFavorites } from "../../../src/hooks/useFavorites";
 
 interface ShowListProps {
   shows: Show[];
@@ -25,6 +26,8 @@ function ShowListScreen({
   onEndReached,
   onShowPress,
 }: ShowListProps) {
+  const { isFavorite, toggleFavorite } = useFavorites();
+  
   return (
     <YStack flex={1} backgroundColor="$background" padding="$4">
       <XStack marginBottom="$3" alignItems="center">
@@ -46,7 +49,9 @@ function ShowListScreen({
         renderItem={({ item }) => (
           <ShowCard 
             show={item} 
-            onPress={onShowPress} 
+            isFavorite={isFavorite(item.id)}
+            onPress={onShowPress}
+            onFavoritePress={toggleFavorite}
           />
         )}
         isLoading={isLoading}

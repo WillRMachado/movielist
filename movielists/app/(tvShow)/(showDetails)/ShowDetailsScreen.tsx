@@ -14,6 +14,8 @@ type ShowDetailsScreenProps = {
   expandedSeasons: Record<number, boolean>;
   onToggleSeason: (seasonNumber: number) => void;
   onNavigateToEpisode: (episode: Episode) => void;
+  isFavorite: boolean;
+  onFavoritePress: () => void;
   seasons: Array<{ id: number; number: number }>;
   episodesBySeason: Record<number, Episode[]>;
 };
@@ -25,6 +27,8 @@ const ShowDetailsScreen = ({
   expandedSeasons,
   onToggleSeason,
   onNavigateToEpisode,
+  isFavorite,
+  onFavoritePress,
   seasons,
   episodesBySeason,
 }: ShowDetailsScreenProps) => {
@@ -39,7 +43,11 @@ const ShowDetailsScreen = ({
   return (
     <View style={styles.container}>
       <YStack px="$4" pt="$4">
-        <ShowHeader show={show} />
+        <ShowHeader 
+          show={show} 
+          isFavorite={isFavorite}
+          onFavoritePress={onFavoritePress}
+        />
       </YStack>
       <YStack p="$4" mb="$20" gap="$4">
         <ScrollView>

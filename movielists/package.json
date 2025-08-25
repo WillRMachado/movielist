@@ -18,12 +18,15 @@
     "preset": "jest-expo"
   },
   "dependencies": {
+    "@react-native-async-storage/async-storage": "2.1.2",
     "@react-navigation/native": "^6.1.17",
+    "@reduxjs/toolkit": "^2.8.2",
     "@tamagui/config": "^1.132.20",
     "@tamagui/feather-icons": "^1.0.1-beta.193",
     "@tamagui/lucide-icons": "^1.132.20",
     "@tamagui/toast": "^1.132.20",
     "@tanstack/react-query": "^5.85.5",
+    "@types/redux-logger": "^3.0.13",
     "babel-preset-expo": "~13.0.0",
     "burnt": "^0.12.2",
     "expo": "53.0.7",
@@ -44,7 +47,12 @@
     "react-native-screens": "~4.10.0",
     "react-native-svg": "15.11.2",
     "react-native-web": "^0.20.0",
+    "react-redux": "^9.2.0",
     "reactotron-react-native": "^5.1.15",
+    "reactotron-redux": "^3.2.0",
+    "reactotron-redux-saga": "^4.2.3",
+    "redux-logger": "^3.0.6",
+    "redux-persist": "^6.0.0",
     "tamagui": "^1.132.20",
     "use-debounce": "^10.0.5"
   },

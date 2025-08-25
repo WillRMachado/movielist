@@ -5,6 +5,7 @@ import { tvmazeApi } from "../../../services/tvmaze/tvmazeApi";
 import ShowDetailsScreen from "./ShowDetailsScreen";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useFavorites } from "../../../src/hooks/useFavorites";
 
 export type ShowDetails = Show & {
   _embedded?: {
@@ -19,6 +20,7 @@ export default function ShowDetails() {
   const router = useRouter();
   const params = useLocalSearchParams<{ id: string }>();
   const [expandedSeasons, setExpandedSeasons] = useState<Record<number, boolean>>({});
+  const { isFavorite, toggleFavorite } = useFavorites();
 
   const {
     data: show,
@@ -68,15 +70,51 @@ export default function ShowDetails() {
     {}
   );
 
+  if (isLoading) {
+    return (
+      <ShowDetailsScreen 
+        show={null}
+        loading={true}
+        error={null}
+        expandedSeasons={{}}
+        onToggleSeason={() => {}}
+        onNavigateToEpisode={() => {}}
+        isFavorite={false}
+        onFavoritePress={() => {}}
+        seasons={[]}
+        episodesBySeason={{}}
+      />
+    );
+  }
+
+  if (error || !show) {
+    return (
+      <ShowDetailsScreen 
+        show={null}
+        loading={false}
+        error={error?.message || 'Failed to load show details'}
+        expandedSeasons={{}}
+        onToggleSeason={() => {}}
+        onNavigateToEpisode={() => {}}
+        isFavorite={false}
+        onFavoritePress={() => {}}
+        seasons={[]}
+        episodesBySeason={{}}
+      />
+    );
+  }
+
   return (
     <ShowDetailsScreen
-      show={show || null}
+      show={show}
       loading={isLoading}
-      error={error?.message || null}
+      error={null}
       expandedSeasons={expandedSeasons}
       onToggleSeason={toggleSeason}
       onNavigateToEpisode={handleNavigateToEpisode}
-      seasons={seasons}
+      isFavorite={isFavorite(show.id)}
+      onFavoritePress={() => toggleFavorite(show.id)}
+      seasons={show._embedded?.seasons || []}
       episodesBySeason={episodesBySeason}
     />
   );

@@ -1,13 +1,17 @@
 import { TouchableOpacity } from 'react-native';
-import { H4, Image, Paragraph, XStack, YStack } from 'tamagui';
+import { H4, Image, Paragraph, XStack, YStack, Button } from 'tamagui';
+import { Feather } from '@expo/vector-icons';
 import { Show } from '../types/tvshow';
+import { ShowWithEmbedded } from '../services/tvmaze/tvmazeApi';
 
 interface ShowCardProps {
-  show: Show;
+  show: Show | ShowWithEmbedded;
+  isFavorite: boolean;
   onPress?: (show: Show) => void;
+  onFavoritePress?: (showId: number) => void;
 }
 
-export function ShowCard({ show, onPress }: ShowCardProps) {
+export function ShowCard({ show, isFavorite, onPress, onFavoritePress }: ShowCardProps) {
   return (
     <TouchableOpacity 
       onPress={() => onPress?.(show)}
@@ -39,6 +43,22 @@ export function ShowCard({ show, onPress }: ShowCardProps) {
               ))}
             </XStack>
           )}
+          <XStack justifyContent="space-between" alignItems="center">
+            {show.rating?.average && (
+              <XStack gap="$1" alignItems="center">
+                <Paragraph fontWeight="bold">Rating:</Paragraph>
+                <Paragraph>{show.rating.average}/10</Paragraph>
+              </XStack>
+            )}
+            <Button
+              size="$2"
+              circular
+              icon={<Feather name={isFavorite ? 'heart' : 'heart'} size={20} color={isFavorite ? 'red' : 'gray'} />}
+              onPress={() => onFavoritePress?.(show.id)}
+              unstyled
+              pressStyle={{ opacity: 0.8 }}
+            />
+          </XStack>
           {show.summary && (
             <Paragraph 
               numberOfLines={2} 
@@ -47,7 +67,7 @@ export function ShowCard({ show, onPress }: ShowCardProps) {
               color="$gray11"
               lineHeight="$1"
             >
-              {show.summary.replace(/<[^>]*>/g, '')}
+              {show.summary?.replace(/<[^>]*>/g, '') || ''}
             </Paragraph>
           )}
         </YStack>

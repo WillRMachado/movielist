@@ -1,13 +1,14 @@
-import { Image, Text, XStack, YStack, H4 } from "tamagui";
+import { Image, Text, XStack, YStack, H4, Button } from "tamagui";
 import { Show } from "../../../../types/tvshow";
-
-
+import { Feather } from "@expo/vector-icons";
 
 type ShowHeaderProps = {
   show: Show;
+  isFavorite: boolean;
+  onFavoritePress: () => void;
 };
 
-const ShowHeader = ({ show }: ShowHeaderProps) => {
+const ShowHeader = ({ show, isFavorite, onFavoritePress }: ShowHeaderProps) => {
   return (
     <XStack gap="$4" alignItems="flex-start">
       {show.image?.medium && (
@@ -19,9 +20,19 @@ const ShowHeader = ({ show }: ShowHeaderProps) => {
         />
       )}
       <YStack gap="$2" flex={1}>
-        <H4>
-          {show.name}
-        </H4>
+        <XStack justifyContent="space-between" alignItems="center">
+          <H4 flexShrink={1} flexGrow={1} pr="$2">
+            {show.name}
+          </H4>
+          <Button
+            size="$3"
+            circular
+            icon={<Feather name={isFavorite ? 'heart' : 'heart'} size={20} color={isFavorite ? 'red' : 'gray'} />}
+            onPress={onFavoritePress}
+            unstyled
+            pressStyle={{ opacity: 0.8 }}
+          />
+        </XStack>
 
         {show.rating?.average && (
           <XStack gap="$2" alignItems="center">
